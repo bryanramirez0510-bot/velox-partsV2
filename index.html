@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VELOX PARTS — Repuestos & Performance para Motocicletas</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        velox: {
+                            bg: '#06090f',
+                            card: '#0c121e',
+                            elevated: '#121b2e',
+                            border: '#1c2942',
+                            cyan: '#00e5ff',
+                            cyanDark: '#00b4cc',
+                            amber: '#f59e0b'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Fuentes e Iconos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Librería QR para Guías Logísticas -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            background-color: #06090f;
+            color: #f1f5f9;
+            background-image:
+                radial-gradient(circle at 12% 0%, rgba(0, 229, 255, 0.08), transparent 34%),
+                radial-gradient(circle at 88% 8%, rgba(37, 99, 235, 0.08), transparent 38%);
+        }
+        .glass-header {
+            background: rgba(6, 9, 15, 0.85);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .cyan-glow {
+            box-shadow: 0 0 24px rgba(0, 229, 255, 0.22);
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-velox-cyan selection:text-slate-950">
+
+    <!-- NOTIFICACIONES TOAST -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR -->
+    <header class="sticky top-0 z-40 glass-header border-b border-velox-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+            <!-- Marca -->
+            <button onclick="switchMainView('catalog')" class="flex items-center gap-3 text-left group focus:outline-none">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-velox-cyan to-blue-600 flex items-center justify-center text-slate-950 text-lg sm:text-xl font-black shadow-lg cyan-glow group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-gauge-high"></i>
+                </div>
+                <div>
+                    <span class="block text-lg sm:text-xl font-extrabold tracking-tight text-white leading-none">
+                        VELOX <span class="text-velox-cyan">PARTS</span>
+                    </span>
+                    <span class="block text-[10px] font-bold uppercase tracking-[0.2em] text-slate-400 mt-1">
+                        Moto Racing & OEM
+                    </span>
+                </div>
+            </button>
+
+            <!-- Controles de Navegación -->
+            <nav class="flex items-center gap-2 sm:gap-3">
+                <button id="nav-btn-catalog" onclick="switchMainView('catalog')" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-velox-cyan text-slate-950 shadow-md">
+                    <i class="fa-solid fa-store"></i>
+                    <span class="hidden sm:inline">Catálogo</span>
+                </button>
+
+                <button id="nav-btn-wishlist" onclick="switchMainView('wishlist')" class="px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-velox-card border border-velox-border text-slate-300 hover:border-velox-cyan hover:text-white">
+                    <i class="fa-solid fa-heart text-rose-500"></i>
+                    <span class="hidden md:inline">Favoritos</span>
+                    <span id="badge-wishlist" class="px-1.5 py-0.5 rounded-full bg-rose-500/20 text-rose-400 font-mono text-[10px] font-extrabold">0</span>
+                </button>
+
+                <button id="nav-btn-admin" onclick="switchMainView('admin')" class="px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-velox-card border border-velox-border text-slate-300 hover:border-velox-cyan hover:text-white">
+                    <i class="fa-solid fa-shield-halved text-velox-cyan"></i>
+                    <span class="hidden sm:inline">Admin</span>
+                </button>
+
+                <button onclick="toggleCartDrawer(true)" class="px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-velox-elevated border border-velox-cyan/40 text-white hover:bg-velox-cyan hover:text-slate-950 shadow-md">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <span class="hidden sm:inline">Carrito</span>
+                    <span id="badge-cart" class="px-1.5 py-0.5 rounded-full bg-velox-cyan text-slate-950 font-mono text-[10px] font-black">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- VISTA 1: CATÁLOGO DE REPUESTOS -->
+        <section id="view-catalog" class="space-y-6 animate-fade-up">
+            <!-- Hero Banner + Buscador -->
+            <div class="relative rounded-3xl bg-gradient-to-br from-velox-card via-[#0f172a] to-velox-bg border border-velox-border p-6 sm:p-8 lg:p-10 overflow-hidden shadow-2xl">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                    <div class="lg:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-velox-cyan/10 border border-velox-cyan/30 text-velox-cyan text-[11px] font-extrabold uppercase tracking-wider">
+                            <span class="w-2 h-2 rounded-full bg-velox-cyan animate-ping"></span>
+                            Envíos Nacionales • Pagos Breb / Daviplata
+                        </div>
+                        <h1 class="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                            Potencia y Precisión para tu <span class="text-transparent bg-clip-text bg-gradient-to-r from-velox-cyan to-blue-400">Motocicleta</span>
+                        </h1>
+                        <p class="text-slate-400 text-xs sm:text-sm max-w-xl leading-relaxed">
+                            Repuestos de alto rendimiento verificados por cilindraje y referencia. Ilustraciones técnicas de doble vista, disponibilidad en tiempo real y despacho inmediato.
+                        </p>
+                    </div>
+
+                    <!-- Caja de Búsqueda y Filtros -->
+                    <div class="lg:col-span-5 bg-velox-bg/90 border border-velox-border rounded-2xl p-4 sm:p-5 space-y-3 shadow-xl">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Buscador Técnico</span>
+                            <span id="catalog-count" class="text-[11px] font-mono font-bold text-velox-cyan">0 referencias</span>
+                        </div>
+                        <div class="relative">
+                            <input type="text" id="filter-search" oninput="applyCatalogFilters()" placeholder="Buscar por nombre, SKU, marca o moto..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-velox-card border border-velox-border text-xs sm:text-sm text-white placeholder-slate-500 focus:border-velox-cyan outline-none transition">
+                            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <select id="filter-moto" onchange="applyCatalogFilters()" class="w-full px-3 py-2 rounded-xl bg-velox-card border border-velox-border text-xs text-slate-200 focus:border-velox-cyan outline-none">
+                                <option value="ALL">Todas las Motos</option>
+                            </select>
+                            <select id="filter-stock" onchange="applyCatalogFilters()" class="w-full px-3 py-2 rounded-xl bg-velox-card border border-velox-border text-xs text-slate-200 focus:border-velox-cyan outline-none">
+                                <option value="ALL">Todo el Stock</option>
+                                <option value="IN_STOCK">Solo Disponibles</option>
+                                <option value="LOW_STOCK">Últimas Unidades</option>
+                            </select>
+                        </div>
+                        <button onclick="resetCatalogFilters()" class="w-full py-2 rounded-xl bg-velox-card hover:bg-velox-elevated border border-velox-border text-[11px] font-bold text-slate-400 hover:text-white transition">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Limpiar Filtros
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barra de Categorías -->
+            <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar"></div>
+
+            <!-- Cuadrícula de Productos -->
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- VISTA 2: FAVORITOS -->
+        <section id="view-wishlist" class="hidden space-y-6 animate-fade-up">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-velox-border pb-4">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-white flex items-center gap-2.5">
+                        <i class="fa-solid fa-heart text-rose-500"></i> Lista de Favoritos
+                    </h2>
+                    <p class="text-xs text-slate-400 mt-1">Tus repuestos guardados para cotizar o comprar más tarde.</p>
+                </div>
+                <button onclick="clearWishlist()" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500 hover:text-white text-xs font-bold transition">
+                    <i class="fa-solid fa-trash-can mr-1.5"></i> Vaciar Favoritos
+                </button>
+            </div>
+            <div id="wishlist-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
+        </section>
+
+        <!-- VISTA 3: PANEL ADMINISTRATIVO -->
+        <section id="view-admin" class="hidden space-y-6 animate-fade-up">
+            <!-- Login Administrativo -->
+            <div id="admin-login-box" class="max-w-md mx-auto my-8 bg-velox-card border border-velox-border rounded-3xl p-6 sm:p-8 shadow-2xl space-y-6">
+                <div class="text-center space-y-2">
+                    <div class="w-14 h-14 rounded-2xl bg-velox-cyan/10 border border-velox-cyan/30 text-velox-cyan flex items-center justify-center text-2xl mx-auto">
+                        <i class="fa-solid fa-user-lock"></i>
+                    </div>
+                    <h2 class="text-xl font-extrabold text-white">Acceso Administrador</h2>
+                    <p class="text-xs text-slate-400">Ingresa las credenciales de gestión de Velox Parts.</p>
+                </div>
+
+                <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Usuario</label>
+                        <input type="text" id="login-user" required placeholder="Bryan_Ra" class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-sm text-white focus:border-velox-cyan outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Contraseña</label>
+                        <input type="password" id="login-pass" required placeholder="••••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-sm text-white focus:border-velox-cyan outline-none">
+                    </div>
+                    <div id="login-error-msg" class="hidden p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs font-bold text-center">
+                        Usuario o contraseña incorrectos.
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-velox-cyan hover:bg-velox-cyanDark text-slate-950 font-extrabold text-xs uppercase tracking-wider transition shadow-lg">
+                        <i class="fa-solid fa-right-to-bracket mr-1.5"></i> Ingresar al Panel
+                    </button>
+                </form>
+            </div>
+
+            <!-- Dashboard Administrativo -->
+            <div id="admin-dashboard" class="hidden space-y-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-velox-border pb-4">
+                    <div>
+                        <h2 class="text-2xl font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-velox-cyan"></i> Centro de Control Velox
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">Gestión de inventario, categorías, tarifas de envío y guías QR.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <button onclick="openProductFormModal(null)" class="px-4 py-2.5 rounded-xl bg-velox-cyan hover:bg-velox-cyanDark text-slate-950 font-extrabold text-xs transition flex items-center gap-2 shadow-lg">
+                            <i class="fa-solid fa-plus"></i> Nuevo Repuesto
+                        </button>
+                        <button onclick="handleAdminLogout()" class="px-4 py-2.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 hover:bg-rose-500 hover:text-white font-bold text-xs transition">
+                            <i class="fa-solid fa-power-off mr-1"></i> Salir
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tarjetas KPI -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-velox-card border border-velox-border rounded-2xl p-4">
+                        <span class="text-[11px] font-bold uppercase text-slate-400">Referencias Activas</span>
+                        <div id="kpi-total-refs" class="text-2xl font-extrabold text-white font-mono mt-1">0</div>
+                    </div>
+                    <div class="bg-velox-card border border-velox-border rounded-2xl p-4">
+                        <span class="text-[11px] font-bold uppercase text-slate-400">Unidades en Bodega</span>
+                        <div id="kpi-total-units" class="text-2xl font-extrabold text-emerald-400 font-mono mt-1">0</div>
+                    </div>
+                    <div class="bg-velox-card border border-velox-border rounded-2xl p-4">
+                        <span class="text-[11px] font-bold uppercase text-slate-400">Pedidos Registrados</span>
+                        <div id="kpi-total-orders" class="text-2xl font-extrabold text-velox-cyan font-mono mt-1">0</div>
+                    </div>
+                    <div class="bg-velox-card border border-velox-border rounded-2xl p-4">
+                        <span class="text-[11px] font-bold uppercase text-slate-400">Ventas Totales</span>
+                        <div id="kpi-total-sales" class="text-2xl font-extrabold text-amber-400 font-mono mt-1">$0</div>
+                    </div>
+                </div>
+
+                <!-- Configuración de Envío y Categorías -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                    <!-- Tarifa de Envío -->
+                    <div class="bg-velox-card border border-velox-border rounded-2xl p-5 flex flex-col justify-between gap-4">
+                        <div>
+                            <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-truck-fast text-velox-cyan"></i> Configuración de Envío
+                            </h3>
+                            <p class="text-xs text-slate-400 mt-1">Activa o desactiva el costo de envío nacional en el carrito.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-velox-border">
+                            <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                                <input type="checkbox" id="admin-ship-enabled" onchange="updateShippingSettings()" class="w-4 h-4 accent-velox-cyan rounded">
+                                <span id="admin-ship-label" class="text-xs font-bold text-white">Envío Activo</span>
+                            </label>
+                            <div class="flex items-center gap-2 bg-velox-bg border border-velox-border rounded-xl px-3 py-1.5">
+                                <span class="text-xs font-bold text-slate-400">$</span>
+                                <input type="number" id="admin-ship-cost" onchange="updateShippingSettings()" min="0" step="1000" class="w-24 bg-transparent text-xs font-mono font-bold text-white outline-none">
+                                <span class="text-[10px] font-bold text-slate-500">COP</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gestión de Categorías -->
+                    <div class="bg-velox-card border border-velox-border rounded-2xl p-5 space-y-3">
+                        <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-tags text-velox-cyan"></i> Categorías del Catálogo
+                        </h3>
+                        <div id="admin-category-list" class="flex flex-wrap gap-2"></div>
+                        <div class="flex gap-2 pt-1">
+                            <input type="text" id="admin-new-cat" placeholder="Nueva categoría..." class="flex-1 px-3 py-2 rounded-xl bg-velox-bg border border-velox-border text-xs text-white focus:border-velox-cyan outline-none">
+                            <button onclick="addNewCategory()" class="px-4 py-2 rounded-xl bg-velox-cyan text-slate-950 font-extrabold text-xs hover:bg-velox-cyanDark transition">
+                                Agregar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Subpestañas Admin -->
+                <div class="flex gap-2 border-b border-velox-border">
+                    <button id="admin-tab-inv" onclick="switchAdminTab('inventory')" class="px-4 py-2.5 text-xs font-extrabold text-velox-cyan border-b-2 border-velox-cyan transition">
+                        <i class="fa-solid fa-boxes-stacked mr-1.5"></i> Inventario
+                    </button>
+                    <button id="admin-tab-ord" onclick="switchAdminTab('orders')" class="px-4 py-2.5 text-xs font-bold text-slate-400 hover:text-white transition">
+                        <i class="fa-solid fa-receipt mr-1.5"></i> Pedidos y Guías
+                    </button>
+                </div>
+
+                <!-- Tabla Inventario -->
+                <div id="admin-panel-inventory" class="overflow-x-auto rounded-2xl border border-velox-border bg-velox-card">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-velox-bg text-slate-400 uppercase font-extrabold border-b border-velox-border">
+                            <tr>
+                                <th class="p-3.5">Vista</th>
+                                <th class="p-3.5">SKU</th>
+                                <th class="p-3.5">Repuesto</th>
+                                <th class="p-3.5">Moto</th>
+                                <th class="p-3.5">Precio</th>
+                                <th class="p-3.5">Stock</th>
+                                <th class="p-3.5 text-right">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-inventory-body" class="divide-y divide-velox-border"></tbody>
+                    </table>
+                </div>
+
+                <!-- Tabla Pedidos -->
+                <div id="admin-panel-orders" class="hidden overflow-x-auto rounded-2xl border border-velox-border bg-velox-card">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-velox-bg text-slate-400 uppercase font-extrabold border-b border-velox-border">
+                            <tr>
+                                <th class="p-3.5">Orden</th>
+                                <th class="p-3.5">Fecha</th>
+                                <th class="p-3.5">Cliente</th>
+                                <th class="p-3.5">Destino</th>
+                                <th class="p-3.5">Total</th>
+                                <th class="p-3.5">Estado</th>
+                                <th class="p-3.5 text-right">Guía QR</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-orders-body" class="divide-y divide-velox-border"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- DRAWER LATERAL: CARRITO DE COMPRAS -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/75 backdrop-blur-sm" onclick="toggleCartDrawer(false)"></div>
+        <aside class="absolute right-0 top-0 bottom-0 w-full max-w-md bg-velox-card border-l border-velox-border flex flex-col justify-between p-5 sm:p-6 overflow-y-auto shadow-2xl">
+            <div class="space-y-4">
+                <div class="flex items-center justify-between border-b border-velox-border pb-3">
+                    <h3 class="text-sm font-extrabold text-white uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-cart-shopping text-velox-cyan"></i> Tu Pedido Velox
+                    </h3>
+                    <button onclick="toggleCartDrawer(false)" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-velox-elevated">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+                <div id="cart-items-container" class="space-y-2.5 max-h-[36vh] overflow-y-auto pr-1"></div>
+            </div>
+
+            <div class="border-t border-velox-border pt-4 space-y-3.5 mt-4">
+                <div class="space-y-1.5 text-xs">
+                    <div class="flex justify-between text-slate-400">
+                        <span>Subtotal:</span>
+                        <span id="cart-subtotal" class="font-mono font-bold text-white">$0</span>
+                    </div>
+                    <div class="flex justify-between text-slate-400">
+                        <span>Envío Nacional:</span>
+                        <span id="cart-shipping" class="font-mono font-bold text-velox-cyan">$0</span>
+                    </div>
+                    <div class="flex justify-between text-base font-extrabold text-white border-t border-velox-border pt-2">
+                        <span>Total a Pagar:</span>
+                        <span id="cart-total" class="font-mono text-velox-cyan">$0</span>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-center space-y-0.5">
+                    <p class="text-[11px] font-extrabold text-emerald-400">
+                        <i class="fa-solid fa-mobile-screen-button mr-1"></i> Breb / Daviplata: <span class="underline">3115092400</span>
+                    </p>
+                    <p class="text-[10px] text-slate-300">Confirmación directa por WhatsApp con guía inmediata.</p>
+                </div>
+
+                <div class="space-y-2">
+                    <input type="text" id="checkout-name" placeholder="Nombre completo *" class="w-full px-3 py-2 rounded-xl bg-velox-bg border border-velox-border text-xs text-white focus:border-velox-cyan outline-none">
+                    <input type="tel" id="checkout-phone" placeholder="Teléfono / WhatsApp *" class="w-full px-3 py-2 rounded-xl bg-velox-bg border border-velox-border text-xs text-white focus:border-velox-cyan outline-none">
+                    <input type="text" id="checkout-city" placeholder="Ciudad y Departamento *" class="w-full px-3 py-2 rounded-xl bg-velox-bg border border-velox-border text-xs text-white focus:border-velox-cyan outline-none">
+                    <input type="text" id="checkout-address" placeholder="Dirección exacta de entrega *" class="w-full px-3 py-2 rounded-xl bg-velox-bg border border-velox-border text-xs text-white focus:border-velox-cyan outline-none">
+                    <select id="checkout-payment" class="w-full px-3 py-2 rounded-xl bg-velox-bg border border-velox-border text-xs text-white focus:border-velox-cyan outline-none">
+                        <option value="Daviplata / Breb (3115092400)">Daviplata / Breb (3115092400)</option>
+                        <option value="Transferencia Nequi / Bancolombia">Transferencia Nequi / Bancolombia</option>
+                        <option value="Pago Contraentrega">Pago Contraentrega</option>
+                    </select>
+                </div>
+
+                <button onclick="submitCheckoutOrder()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg flex items-center justify-center gap-2 transition">
+                    <i class="fa-brands fa-whatsapp text-base"></i> Confirmar Pedido por WhatsApp
+                </button>
+            </div>
+        </aside>
+    </div>
+
+    <!-- MODAL: DETALLE DE PRODUCTO -->
+    <div id="modal-product-detail" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('modal-product-detail')"></div>
+        <div class="relative w-full max-w-3xl bg-velox-card border border-velox-border rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[90vh] overflow-y-auto">
+            <button onclick="closeModal('modal-product-detail')" class="absolute right-5 top-5 w-8 h-8 rounded-full bg-velox-bg border border-velox-border text-slate-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modal-product-body"></div>
+        </div>
+    </div>
+
+    <!-- MODAL: CREAR / EDITAR PRODUCTO (ADMIN) -->
+    <div id="modal-product-form" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('modal-product-form')"></div>
+        <div class="relative w-full max-w-xl bg-velox-card border border-velox-border rounded-3xl p-6 sm:p-8 shadow-2xl z-10 max-h-[90vh] overflow-y-auto space-y-5">
+            <div class="flex items-center justify-between border-b border-velox-border pb-3">
+                <h3 id="form-modal-title" class="text-base font-extrabold text-white">Nuevo Repuesto</h3>
+                <button onclick="closeModal('modal-product-form')" class="text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveProductForm(event)" class="space-y-4">
+                <input type="hidden" id="prod-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">SKU / Referencia *</label>
+                        <input type="text" id="prod-sku" required placeholder="VP-KAR-01" class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-xs font-mono text-white focus:border-velox-cyan outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Categoría *</label>
+                        <select id="prod-category" required class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-xs text-white focus:border-velox-cyan outline-none"></select>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Nombre del Repuesto *</label>
+                        <input type="text" id="prod-name" required placeholder="Ej: Kit de Arrastre Racing 520" class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-xs text-white focus:border-velox-cyan outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Marca *</label>
+                        <input type="text" id="prod-brand" required placeholder="Velox Performance" class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-xs text-white focus:border-velox-cyan outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Moto Compatible *</label>
+                        <input type="text" id="prod-moto" required placeholder="Pulsar NS / RS" class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-xs text-white focus:border-velox-cyan outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Precio (COP) *</label>
+                        <input type="number" id="prod-price" required min="0" step="500" placeholder="185000" class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-xs font-mono text-white focus:border-velox-cyan outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 mb-1">Stock Disponible *</label>
+                        <input type="number" id="prod-stock" required min="0" placeholder="10" class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-xs font-mono text-white focus:border-velox-cyan outline-none">
+                    </div>
+                </div>
+
+                <!-- Imágenes con carga local o URL + Vista Previa -->
+                <div class="p-4 rounded-2xl bg-velox-bg border border-velox-border space-y-3">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-velox-cyan">Imágenes del Producto</span>
+                        <button type="button" onclick="applyAutoVectorImages()" class="text-[11px] font-bold text-slate-300 hover:text-velox-cyan underline">
+                            Generar Ilustración Técnica
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div class="space-y-1.5">
+                            <label class="block text-[11px] font-bold text-slate-400">Imagen 1 (Principal)</label>
+                            <input type="text" id="prod-img1" oninput="updateFormPreviews()" placeholder="URL o Data URI" class="w-full px-3 py-2 rounded-xl bg-velox-card border border-velox-border text-[11px] text-white outline-none">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-velox-elevated hover:bg-velox-border text-[11px] font-bold text-slate-200 cursor-pointer">
+                                <i class="fa-solid fa-upload text-velox-cyan"></i> Subir foto 1
+                                <input type="file" accept="image/*" onchange="handleLocalImageUpload(event, 'prod-img1')" class="hidden">
+                            </label>
+                            <img id="preview-img1" alt="Vista previa 1" class="w-full h-24 object-cover rounded-xl border border-velox-border bg-velox-card">
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="block text-[11px] font-bold text-slate-400">Imagen 2 (Detalle)</label>
+                            <input type="text" id="prod-img2" oninput="updateFormPreviews()" placeholder="URL o Data URI" class="w-full px-3 py-2 rounded-xl bg-velox-card border border-velox-border text-[11px] text-white outline-none">
+                            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-velox-elevated hover:bg-velox-border text-[11px] font-bold text-slate-200 cursor-pointer">
+                                <i class="fa-solid fa-upload text-velox-cyan"></i> Subir foto 2
+                                <input type="file" accept="image/*" onchange="handleLocalImageUpload(event, 'prod-img2')" class="hidden">
+                            </label>
+                            <img id="preview-img2" alt="Vista previa 2" class="w-full h-24 object-cover rounded-xl border border-velox-border bg-velox-card">
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-400 mb-1">Descripción Técnica</label>
+                    <textarea id="prod-desc" rows="3" placeholder="Detalles técnicos, materiales y compatibilidad..." class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-xs text-white focus:border-velox-cyan outline-none"></textarea>
+                </div>
+
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button type="button" onclick="closeModal('modal-product-form')" class="px-4 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-xs font-bold text-slate-300 hover:text-white">
+                        Cancelar
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-velox-cyan hover:bg-velox-cyanDark text-slate-950 font-extrabold text-xs shadow-lg">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: GUÍA DE DESPACHO QR -->
+    <div id="modal-shipping-label" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" onclick="closeModal('modal-shipping-label')"></div>
+        <div class="relative w-full max-w-lg bg-white text-slate-900 rounded-3xl p-6 shadow-2xl z-10 space-y-4">
+            <button onclick="closeModal('modal-shipping-label')" class="absolute right-4 top-4 text-slate-400 hover:text-slate-900">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <div id="shipping-label-body"></div>
+            <div class="flex justify-end pt-2 border-t border-slate-200">
+                <button onclick="printShippingLabel()" class="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-2">
+                    <i class="fa-solid fa-print"></i> Imprimir Guía
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="border-t border-velox-border bg-velox-bg py-8 px-4 text-center text-xs text-slate-400 space-y-3 mt-12">
+        <div class="flex flex-wrap items-center justify-center gap-6 font-semibold text-slate-300">
+            <a href="mailto:veloxparts@gmail.com" class="hover:text-velox-cyan transition flex items-center gap-2">
+                <i class="fa-solid fa-envelope text-velox-cyan"></i> veloxparts@gmail.com
+            </a>
+            <a href="https://wa.me/573115092400" target="_blank" rel="noopener noreferrer" class="hover:text-emerald-400 transition flex items-center gap-2 text-emerald-400 font-bold">
+                <i class="fa-brands fa-whatsapp text-base"></i> +57 311 509 2400
+            </a>
+        </div>
+        <p class="text-[11px] text-slate-500">© 2026 VELOX PARTS — Repuestos & Performance para Motocicletas.</p>
+    </footer>
+
+    <script>
+        // =========================================================================
+        // 1. GENERADOR VECTORIAL TÉCNICO DE REPUESTOS (100% AUTÓNOMO, CERO BLOQUEOS)
+        // =========================================================================
+        function generatePartSvgDataUri(sku = 'VP-PART', category = 'Motor', variant = 1) {
+            const cat = (category || '').toLowerCase();
+            const isAlt = variant === 2;
+            const accent = isAlt ? '#f59e0b' : '#00e5ff';
+            const secondary = isAlt ? '#38bdf8' : '#3b82f6';
+            let graphic = '';
+
+            if (cat.includes('transmisi')) {
+                // Catalina CNC + Piñón + Cadena Racing
+                graphic = `
+                    <g transform="translate(220,175)">
+                        <circle r="92" fill="#0f172a" stroke="${accent}" stroke-width="6" stroke-dasharray="14 7"/>
+                        <circle r="72" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+                        <circle r="30" fill="#06090f" stroke="${accent}" stroke-width="4"/>
+                        ${[0, 60, 120, 180, 240, 300].map(deg => `
+                            <circle cx="${Math.cos(deg * Math.PI / 180) * 51}" cy="${Math.sin(deg * Math.PI / 180) * 51}" r="11" fill="#06090f" stroke="#334155" stroke-width="2"/>
+                        `).join('')}
+                    </g>
+                    <g transform="translate(410,175)">
+                        <circle r="44" fill="#1e293b" stroke="#f59e0b" stroke-width="5" stroke-dasharray="10 5"/>
+                        <circle r="16" fill="#06090f" stroke="#f59e0b" stroke-width="3"/>
+                    </g>
+                    <line x1="220" y1="85" x2="410" y2="132" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+                    <line x1="220" y1="265" x2="410" y2="218" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"/>
+                `;
+            } else if (cat.includes('freno')) {
+                // Disco de Freno Ventilado Lobulado + Pastillas Sinterizadas
+                graphic = `
+                    <g transform="translate(230,175)">
+                        <circle r="95" fill="#1e293b" stroke="${accent}" stroke-width="7"/>
+                        <circle r="74" fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="8 8"/>
+                        <circle r="58" fill="#0f172a" stroke="#f59e0b" stroke-width="4"/>
+                        <circle r="28" fill="#06090f" stroke="${accent}" stroke-width="3"/>
+                    </g>
+                    <g transform="translate(365,120)">
+                        <rect x="0" y="0" width="76" height="50" rx="12" fill="#334155" stroke="${accent}" stroke-width="3"/>
+                        <rect x="10" y="10" width="56" height="30" rx="6" fill="#f59e0b" opacity="0.85"/>
+                        <rect x="12" y="62" width="76" height="50" rx="12" fill="#1e293b" stroke="${secondary}" stroke-width="3"/>
+                        <rect x="22" y="72" width="56" height="30" rx="6" fill="#94a3b8" opacity="0.85"/>
+                    </g>
+                `;
+            } else if (cat.includes('iluminaci')) {
+                // Exploradoras LED Dual Beam
+                graphic = `
+                    <g transform="translate(225,175)">
+                        <rect x="-56" y="-56" width="112" height="112" rx="24" fill="#1e293b" stroke="${accent}" stroke-width="5"/>
+                        <circle cx="0" cy="-20" r="22" fill="#06090f" stroke="#38bdf8" stroke-width="4"/>
+                        <circle cx="0" cy="-20" r="10" fill="#e0f2fe"/>
+                        <circle cx="0" cy="24" r="22" fill="#06090f" stroke="#f59e0b" stroke-width="4"/>
+                        <circle cx="0" cy="24" r="10" fill="#fef08a"/>
+                    </g>
+                    <g transform="translate(385,175)">
+                        <rect x="-56" y="-56" width="112" height="112" rx="24" fill="#1e293b" stroke="${secondary}" stroke-width="5"/>
+                        <circle cx="0" cy="-20" r="22" fill="#06090f" stroke="#38bdf8" stroke-width="4"/>
+                        <circle cx="0" cy="-20" r="10" fill="#e0f2fe"/>
+                        <circle cx="0" cy="24" r="22" fill="#06090f" stroke="#f59e0b" stroke-width="4"/>
+                        <circle cx="0" cy="24" r="10" fill="#fef08a"/>
+                    </g>
+                `;
+            } else {
+                // Kit Cilindro Aleteado + Pistón Forjado Racing
+                graphic = `
+                    <g transform="translate(185,95)">
+                        <rect x="0" y="0" width="118" height="156" rx="12" fill="#1e293b" stroke="${accent}" stroke-width="4"/>
+                        ${[22, 44, 66, 88, 110, 132].map(y => `
+                            <line x1="-12" y1="${y}" x2="130" y2="${y}" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+                        `).join('')}
+                        <ellipse cx="59" cy="0" rx="44" ry="12" fill="#0f172a" stroke="${accent}" stroke-width="3"/>
+                    </g>
+                    <g transform="translate(355,125)">
+                        <rect x="0" y="0" width="90" height="106" rx="14" fill="#334155" stroke="#f59e0b" stroke-width="4"/>
+                        <line x1="0" y1="22" x2="90" y2="22" stroke="#00e5ff" stroke-width="4"/>
+                        <line x1="0" y1="36" x2="90" y2="36" stroke="#f59e0b" stroke-width="4"/>
+                        <circle cx="45" cy="70" r="18" fill="#06090f" stroke="#94a3b8" stroke-width="4"/>
+                    </g>
+                `;
+            }
+
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360">
+                    <defs>
+                        <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#070b14"/>
+                            <stop offset="100%" stop-color="#111a2e"/>
+                        </linearGradient>
+                        <pattern id="techGrid" width="28" height="28" patternUnits="userSpaceOnUse">
+                            <path d="M 28 0 L 0 0 0 28" fill="none" stroke="#1e293b" stroke-width="1"/>
+                        </pattern>
+                    </defs>
+                    <rect width="600" height="360" fill="url(#bgGrad)"/>
+                    <rect width="600" height="360" fill="url(#techGrid)" opacity="0.65"/>
+                    <circle cx="300" cy="175" r="145" fill="${accent}" opacity="0.06"/>
+                    ${graphic}
+                    <rect x="22" y="20" width="145" height="26" rx="8" fill="#0f172a" stroke="${accent}" stroke-width="1.5"/>
+                    <text x="94" y="37" fill="${accent}" font-family="monospace" font-size="12" font-weight="bold" text-anchor="middle">${sku}</text>
+                    <text x="576" y="340" fill="#64748b" font-family="sans-serif" font-size="11" font-weight="bold" text-anchor="end">VELOX PARTS • ${isAlt ? 'VISTA DETALLE' : 'VISTA PRINCIPAL'}</text>
+                </svg>
+            `;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg.trim());
+        }
+
+        // =========================================================================
+        // 2. DATOS INICIALES Y GESTIÓN SEGURA DE LOCALSTORAGE
+        // =========================================================================
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 1,
+                sku: 'VP-KAR-01',
+                name: 'Kit de Arrastre Racing 520 Chain & Sprockets',
+                category: 'Transmisión',
+                brand: 'Velox Performance',
+                moto: 'Pulsar NS / RS 200',
+                price: 185000,
+                stock: 12,
+                rating: 4.9,
+                img1: generatePartSvgDataUri('VP-KAR-01', 'Transmisión', 1),
+                img2: generatePartSvgDataUri('VP-KAR-01', 'Transmisión', 2),
+                description: 'Kit de arrastre reforzado paso 520 con cadena O-Ring dorada y catalina de acero al carbono templado CNC para máxima durabilidad y respuesta.'
+            },
+            {
+                id: 2,
+                sku: 'VP-PF-02',
+                name: 'Disco Lobulado y Pastillas Cerámicas High Stop',
+                category: 'Frenos',
+                brand: 'Brembo Racing',
+                moto: 'Yamaha FZ / MT-15',
+                price: 65000,
+                stock: 25,
+                rating: 4.8,
+                img1: generatePartSvgDataUri('VP-PF-02', 'Frenos', 1),
+                img2: generatePartSvgDataUri('VP-PF-02', 'Frenos', 2),
+                description: 'Compuesto sinterizado de alta fricción y disco ventilado flotante para frenado preciso en seco o lluvia sin fatiga térmica.'
+            },
+            {
+                id: 3,
+                sku: 'VP-CIL-03',
+                name: 'Kit Cilindro y Pistón Racing 150cc a 200cc Modified',
+                category: 'Motor',
+                brand: 'Velox Performance',
+                moto: 'AKT NKD / Discover',
+                price: 290000,
+                stock: 8,
+                rating: 5.0,
+                img1: generatePartSvgDataUri('VP-CIL-03', 'Motor', 1),
+                img2: generatePartSvgDataUri('VP-CIL-03', 'Motor', 2),
+                description: 'Conjunto completo de potenciación con camisa recubierta en Nikasil, pistón forjado ligero y anillos de baja fricción.'
+            },
+            {
+                id: 4,
+                sku: 'VP-LED-04',
+                name: 'Exploradoras LED Auxiliares Dual Beam 60W IP68',
+                category: 'Iluminación',
+                brand: 'NightHawk',
+                moto: 'Suzuki Gixxer / V-Strom',
+                price: 110000,
+                stock: 18,
+                rating: 4.7,
+                img1: generatePartSvgDataUri('VP-LED-04', 'Iluminación', 1),
+                img2: generatePartSvgDataUri('VP-LED-04', 'Iluminación', 2),
+                description: 'Proyectores ópticos bifocales sumergibles IP68 con conmutador independiente para luz blanca alta y amarilla antiniebla.'
+            }
+        ];
+
+        function loadInitialProducts() {
+            try {
+                const raw = localStorage.getItem('velox_products_v2');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        return parsed.map(item => ({
+                            ...item,
+                            img1: (item.img1 && !item.img1.includes('unsplash.com')) ? item.img1 : generatePartSvgDataUri(item.sku, item.category, 1),
+                            img2: (item.img2 && !item.img2.includes('unsplash.com')) ? item.img2 : generatePartSvgDataUri(item.sku, item.category, 2)
+                        }));
+                    }
+                }
+            } catch (err) {
+                console.warn('Restaurando catálogo predeterminado:', err);
+            }
+            localStorage.setItem('velox_products_v2', JSON.stringify(DEFAULT_PRODUCTS));
+            return DEFAULT_PRODUCTS;
+        }
+
+        const appState = {
+            products: loadInitialProducts(),
+            categories: JSON.parse(localStorage.getItem('velox_categories_v2')) || ['Todos', 'Transmisión', 'Frenos', 'Motor', 'Iluminación', 'Suspensión', 'Accesorios'],
+            activeCategory: 'Todos',
+            cart: JSON.parse(localStorage.getItem('velox_cart_v2')) || [],
+            wishlist: JSON.parse(localStorage.getItem('velox_wishlist_v2')) || [],
+            shipping: JSON.parse(localStorage.getItem('velox_shipping_v2')) || { enabled: true, cost: 15000 },
+            orders: JSON.parse(localStorage.getItem('velox_orders_v2')) || [
+                {
+                    id: 'VX-9821',
+                    date: '2026-12-27 10:15',
+                    customer: {
+                        name: 'Carlos Mendoza',
+                        phone: '3124567890',
+                        city: 'Medellín, Antioquia',
+                        address: 'Carrera 43A #12-45 Apto 302',
+                        payment: 'Daviplata / Breb (3115092400)'
+                    },
+                    items: [
+                        { id: 1, sku: 'VP-KAR-01', name: 'Kit de Arrastre Racing 520 Chain & Sprockets', price: 185000, qty: 1 }
+                    ],
+                    shippingCost: 15000,
+                    total: 200000,
+                    status: 'Listo para Despacho'
+                }
+            ],
+            isAdminLogged: sessionStorage.getItem('velox_admin_logged') === 'true'
+        };
+
+        function persistState() {
+            localStorage.setItem('velox_products_v2', JSON.stringify(appState.products));
+            localStorage.setItem('velox_categories_v2', JSON.stringify(appState.categories));
+            localStorage.setItem('velox_cart_v2', JSON.stringify(appState.cart));
+            localStorage.setItem('velox_wishlist_v2', JSON.stringify(appState.wishlist));
+            localStorage.setItem('velox_shipping_v2', JSON.stringify(appState.shipping));
+            localStorage.setItem('velox_orders_v2', JSON.stringify(appState.orders));
+        }
+
+        function formatCOP(amount) {
+            return '$' + Number(amount || 0).toLocaleString('es-CO');
+        }
+
+        // =========================================================================
+        // 3. NOTIFICACIONES TOAST Y NAVEGACIÓN PRINCIPAL
+        // =========================================================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const colors = {
+                success: 'border-emerald-500/50 bg-emerald-950/95 text-emerald-200',
+                error: 'border-rose-500/50 bg-rose-950/95 text-rose-200',
+                info: 'border-velox-cyan/50 bg-velox-card/95 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-triangle-exclamation text-rose-400',
+                info: 'fa-bolt text-velox-cyan'
+            };
+            const toast = document.createElement('div');
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border shadow-2xl text-xs font-bold animate-fade-up ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-sm"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        function switchMainView(viewName) {
+            ['catalog', 'wishlist', 'admin'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+            });
+
+            const baseClass = 'px-3.5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-velox-card border border-velox-border text-slate-300 hover:border-velox-cyan hover:text-white';
+            const activeClass = 'px-3.5 py-2.5 rounded-xl text-xs font-extrabold transition flex items-center gap-2 bg-velox-cyan text-slate-950 shadow-md';
+
+            document.getElementById('nav-btn-catalog').className = viewName === 'catalog' ? activeClass : baseClass;
+            document.getElementById('nav-btn-wishlist').className = viewName === 'wishlist' ? activeClass : baseClass;
+            document.getElementById('nav-btn-admin').className = viewName === 'admin' ? activeClass : baseClass;
+
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            if (viewName === 'catalog') {
+                renderCatalog();
+            } else if (viewName === 'wishlist') {
+                renderWishlist();
+            } else if (viewName === 'admin') {
+                refreshAdminView();
+            }
+        }
+
+        // =========================================================================
+        // 4. CATÁLOGO, FILTROS Y TARJETAS DE REPUESTOS
+        // =========================================================================
+        function renderCategoryPills() {
+            const container = document.getElementById('category-pills');
+            container.innerHTML = appState.categories.map(cat => {
+                const active = appState.activeCategory === cat;
+                return `
+                    <button onclick="selectCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap border transition ${
+                        active
+                            ? 'bg-velox-cyan text-slate-950 border-velox-cyan shadow-md'
+                            : 'bg-velox-card text-slate-300 border-velox-border hover:border-velox-cyan hover:text-white'
+                    }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function populateMotoFilter() {
+            const select = document.getElementById('filter-moto');
+            const current = select.value;
+            const motos = [...new Set(appState.products.map(p => p.moto).filter(Boolean))];
+            select.innerHTML = `<option value="ALL">Todas las Motos</option>` +
+                motos.map(m => `<option value="${m}">${m}</option>`).join('');
+            if (motos.includes(current)) select.value = current;
+        }
+
+        function selectCategory(cat) {
+            appState.activeCategory = cat;
+            renderCategoryPills();
+            renderCatalog();
+        }
+
+        function applyCatalogFilters() {
+            renderCatalog();
+        }
+
+        function resetCatalogFilters() {
+            appState.activeCategory = 'Todos';
+            document.getElementById('filter-search').value = '';
+            document.getElementById('filter-moto').value = 'ALL';
+            document.getElementById('filter-stock').value = 'ALL';
+            renderCategoryPills();
+            renderCatalog();
+        }
+
+        function buildProductCardHTML(product) {
+            const isFav = appState.wishlist.includes(product.id);
+            const outOfStock = product.stock <= 0;
+            const fallback1 = generatePartSvgDataUri(product.sku, product.category, 1);
+            const fallback2 = generatePartSvgDataUri(product.sku, product.category, 2);
+
+            return `
+                <article class="group bg-velox-card border border-velox-border hover:border-velox-cyan/60 rounded-3xl overflow-hidden flex flex-col justify-between transition-all duration-300 shadow-xl hover:-translate-y-1">
+                    <!-- Zona de Doble Imagen -->
+                    <div onclick="openProductDetail(${product.id})" class="relative h-52 bg-velox-bg overflow-hidden cursor-pointer">
+                        <img src="${product.img1}" alt="${product.name}" onerror="this.onerror=null;this.src='${fallback1}';" class="w-full h-full object-cover transition-opacity duration-300 group-hover:opacity-0 absolute inset-0">
+                        <img src="${product.img2 || product.img1}" alt="${product.name} detalle" onerror="this.onerror=null;this.src='${fallback2}';" class="w-full h-full object-cover transition-opacity duration-300 opacity-0 group-hover:opacity-100 absolute inset-0">
+
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-velox-bg/90 border border-velox-border font-mono text-[10px] font-extrabold text-velox-cyan z-10">
+                            ${product.sku}
+                        </span>
+
+                        <button onclick="event.stopPropagation(); toggleWishlist(${product.id});" title="Guardar en favoritos" class="absolute top-3 right-3 w-8 h-8 rounded-full bg-velox-bg/90 border border-velox-border flex items-center justify-center text-xs transition z-10 ${isFav ? 'text-rose-500 border-rose-500/50' : 'text-slate-400 hover:text-white'}">
+                            <i class="fa-solid fa-heart"></i>
+                        </button>
+
+                        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-1.5 z-10">
+                            <span class="px-2 py-0.5 rounded-md bg-velox-bg/90 border border-velox-cyan/30 text-velox-cyan text-[10px] font-bold truncate">
+                                <i class="fa-solid fa-motorcycle mr-1"></i>${product.moto}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold shrink-0 ${
+                                outOfStock
+                                    ? 'bg-rose-950/90 text-rose-400 border border-rose-500/30'
+                                    : 'bg-emerald-950/90 text-emerald-400 border border-emerald-500/30'
+                            }">
+                                ${outOfStock ? 'Agotado' : `${product.stock} disp.`}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Información y Compra -->
+                    <div class="p-5 flex-grow flex flex-col justify-between gap-4">
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                                <span>${product.brand}</span>
+                                <span class="text-amber-400"><i class="fa-solid fa-star mr-0.5"></i>${Number(product.rating || 5).toFixed(1)}</span>
+                            </div>
+                            <h3 onclick="openProductDetail(${product.id})" class="text-sm font-extrabold text-white group-hover:text-velox-cyan transition cursor-pointer line-clamp-2">
+                                ${product.name}
+                            </h3>
+                        </div>
+
+                        <div class="flex items-center justify-between pt-3 border-t border-velox-border">
+                            <div>
+                                <span class="block text-[10px] text-slate-400">Precio</span>
+                                <span class="text-base font-extrabold font-mono text-velox-cyan">${formatCOP(product.price)}</span>
+                            </div>
+                            <button onclick="addToCart(${product.id}, 1)" ${outOfStock ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition ${
+                                outOfStock
+                                    ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
+                                    : 'bg-velox-cyan hover:bg-velox-cyanDark text-slate-950 shadow-md'
+                            }">
+                                <i class="fa-solid fa-cart-plus"></i> ${outOfStock ? 'Sin Stock' : 'Agregar'}
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function renderCatalog() {
+            const query = (document.getElementById('filter-search').value || '').trim().toLowerCase();
+            const motoFilter = document.getElementById('filter-moto').value;
+            const stockFilter = document.getElementById('filter-stock').value;
+
+            const filtered = appState.products.filter(p => {
+                const matchCat = appState.activeCategory === 'Todos' || p.category === appState.activeCategory;
+                const matchMoto = motoFilter === 'ALL' || p.moto === motoFilter;
+                const matchStock =
+                    stockFilter === 'ALL' ||
+                    (stockFilter === 'IN_STOCK' && p.stock > 0) ||
+                    (stockFilter === 'LOW_STOCK' && p.stock > 0 && p.stock <= 10);
+                const matchQuery = !query || [p.name, p.sku, p.brand, p.moto, p.category].some(field =>
+                    String(field || '').toLowerCase().includes(query)
+                );
+                return matchCat && matchMoto && matchStock && matchQuery;
+            });
+
+            document.getElementById('catalog-count').innerText = `${filtered.length} referencias`;
+            const grid = document.getElementById('products-grid');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center bg-velox-card border border-velox-border rounded-3xl space-y-3">
+                        <i class="fa-solid fa-box-open text-4xl text-slate-600"></i>
+                        <p class="text-sm font-bold text-slate-300">No encontramos repuestos con esos filtros.</p>
+                        <button onclick="resetCatalogFilters()" class="px-4 py-2 rounded-xl bg-velox-cyan text-slate-950 text-xs font-extrabold">
+                            Ver todo el catálogo
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(buildProductCardHTML).join('');
+        }
+
+        // =========================================================================
+        // 5. MODAL DE DETALLE DEL PRODUCTO
+        // =========================================================================
+        function openProductDetail(productId) {
+            const product = appState.products.find(p => p.id === productId);
+            if (!product) return;
+
+            const fallback1 = generatePartSvgDataUri(product.sku, product.category, 1);
+            const fallback2 = generatePartSvgDataUri(product.sku, product.category, 2);
+            const outOfStock = product.stock <= 0;
+
+            const body = document.getElementById('modal-product-body');
+            body.innerHTML = `
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                    <div class="space-y-3">
+                        <div class="aspect-video rounded-2xl bg-velox-bg border border-velox-border overflow-hidden">
+                            <img id="detail-main-img" src="${product.img1}" alt="${product.name}" onerror="this.onerror=null;this.src='${fallback1}';" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex gap-3">
+                            <button type="button" onclick="swapDetailImage('${product.img1}', '${fallback1}', 1)" id="thumb-btn-1" class="w-20 h-14 rounded-xl overflow-hidden border-2 border-velox-cyan">
+                                <img src="${product.img1}" alt="Vista 1" onerror="this.onerror=null;this.src='${fallback1}';" class="w-full h-full object-cover">
+                            </button>
+                            <button type="button" onclick="swapDetailImage('${product.img2 || product.img1}', '${fallback2}', 2)" id="thumb-btn-2" class="w-20 h-14 rounded-xl overflow-hidden border border-velox-border opacity-70 hover:opacity-100">
+                                <img src="${product.img2 || product.img1}" alt="Vista 2" onerror="this.onerror=null;this.src='${fallback2}';" class="w-full h-full object-cover">
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="px-3 py-1 rounded-lg bg-velox-cyan/10 border border-velox-cyan/30 font-mono text-xs font-extrabold text-velox-cyan">
+                                ${product.sku}
+                            </span>
+                            <span class="text-xs font-bold ${outOfStock ? 'text-rose-400' : 'text-emerald-400'}">
+                                ${outOfStock ? 'Agotado' : `${product.stock} unidades en bodega`}
+                            </span>
+                        </div>
+
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">${product.name}</h2>
+
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <span class="px-2.5 py-1 rounded-lg bg-velox-bg border border-velox-border text-slate-300">
+                                Marca: <strong class="text-white">${product.brand}</strong>
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-velox-bg border border-velox-border text-slate-300">
+                                Moto: <strong class="text-velox-cyan">${product.moto}</strong>
+                            </span>
+                        </div>
+
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${product.description || 'Repuesto certificado de alto desempeño.'}</p>
+
+                        <div class="pt-4 border-t border-velox-border space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs text-slate-400">Precio Unitario</span>
+                                <span class="text-2xl font-extrabold font-mono text-velox-cyan">${formatCOP(product.price)}</span>
+                            </div>
+
+                            ${!outOfStock ? `
+                                <div class="flex items-center gap-3">
+                                    <input type="number" id="detail-qty-input" value="1" min="1" max="${product.stock}" class="w-20 px-3 py-3 rounded-xl bg-velox-bg border border-velox-border text-center font-mono text-sm font-bold text-white outline-none">
+                                    <button onclick="addFromDetailModal(${product.id})" class="flex-1 py-3 rounded-xl bg-velox-cyan hover:bg-velox-cyanDark text-slate-950 font-extrabold text-xs uppercase tracking-wider shadow-lg">
+                                        <i class="fa-solid fa-cart-plus mr-1.5"></i> Agregar al Carrito
+                                    </button>
+                                </div>
+                            ` : `
+                                <button disabled class="w-full py-3 rounded-xl bg-slate-800 text-slate-500 font-extrabold text-xs uppercase">
+                                    Producto Agotado Temporalmente
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                </div>
+            `;
+            document.getElementById('modal-product-detail').classList.remove('hidden');
+        }
+
+        function swapDetailImage(src, fallback, num) {
+            const img = document.getElementById('detail-main-img');
+            img.onerror = function () { this.onerror = null; this.src = fallback; };
+            img.src = src;
+            document.getElementById('thumb-btn-1').className = num === 1
+                ? 'w-20 h-14 rounded-xl overflow-hidden border-2 border-velox-cyan'
+                : 'w-20 h-14 rounded-xl overflow-hidden border border-velox-border opacity-70 hover:opacity-100';
+            document.getElementById('thumb-btn-2').className = num === 2
+                ? 'w-20 h-14 rounded-xl overflow-hidden border-2 border-velox-cyan'
+                : 'w-20 h-14 rounded-xl overflow-hidden border border-velox-border opacity-70 hover:opacity-100';
+        }
+
+        function addFromDetailModal(productId) {
+            const qty = parseInt(document.getElementById('detail-qty-input').value, 10) || 1;
+            addToCart(productId, qty);
+            closeModal('modal-product-detail');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // =========================================================================
+        // 6. FAVORITOS (WISHLIST)
+        // =========================================================================
+        function toggleWishlist(productId) {
+            const index = appState.wishlist.indexOf(productId);
+            if (index > -1) {
+                appState.wishlist.splice(index, 1);
+                showToast('Eliminado de favoritos', 'info');
+            } else {
+                appState.wishlist.push(productId);
+                showToast('Guardado en tus favoritos', 'success');
+            }
+            persistState();
+            updateHeaderBadges();
+            renderCatalog();
+            if (!document.getElementById('view-wishlist').classList.contains('hidden')) {
+                renderWishlist();
+            }
+        }
+
+        function clearWishlist() {
+            appState.wishlist = [];
+            persistState();
+            updateHeaderBadges();
+            renderWishlist();
+            renderCatalog();
+            showToast('Lista de favoritos vaciada', 'info');
+        }
+
+        function renderWishlist() {
+            const grid = document.getElementById('wishlist-grid');
+            const favs = appState.products.filter(p => appState.wishlist.includes(p.id));
+            if (favs.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full py-16 text-center bg-velox-card border border-velox-border rounded-3xl space-y-3">
+                        <i class="fa-solid fa-heart-crack text-4xl text-slate-600"></i>
+                        <p class="text-sm font-bold text-slate-300">Aún no tienes repuestos en favoritos.</p>
+                        <button onclick="switchMainView('catalog')" class="px-4 py-2 rounded-xl bg-velox-cyan text-slate-950 text-xs font-extrabold">
+                            Explorar Catálogo
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            grid.innerHTML = favs.map(buildProductCardHTML).join('');
+        }
+
+        // =========================================================================
+        // 7. CARRITO DE COMPRAS Y CHECKOUT WHATSAPP
+        // =========================================================================
+        function toggleCartDrawer(open) {
+            const drawer = document.getElementById('cart-drawer');
+            if (open) {
+                renderCart();
+                drawer.classList.remove('hidden');
+            } else {
+                drawer.classList.add('hidden');
+            }
+        }
+
+        function addToCart(productId, qty = 1) {
+            const product = appState.products.find(p => p.id === productId);
+            if (!product) return;
+
+            if (product.stock <= 0) {
+                showToast('Este repuesto está agotado.', 'error');
+                return;
+            }
+
+            const existing = appState.cart.find(item => item.id === productId);
+            const currentQty = existing ? existing.qty : 0;
+
+            if (currentQty + qty > product.stock) {
+                showToast(`Solo hay ${product.stock} unidades disponibles en bodega.`, 'error');
+                return;
+            }
+
+            if (existing) {
+                existing.qty += qty;
+            } else {
+                appState.cart.push({
+                    id: product.id,
+                    sku: product.sku,
+                    name: product.name,
+                    price: product.price,
+                    img: product.img1,
+                    qty: qty
+                });
+            }
+
+            persistState();
+            updateHeaderBadges();
+            renderCart();
+            toggleCartDrawer(true);
+            showToast(`${product.name} agregado al carrito`, 'success');
+        }
+
+        function changeCartItemQty(productId, delta) {
+            const item = appState.cart.find(i => i.id === productId);
+            const product = appState.products.find(p => p.id === productId);
+            if (!item) return;
+
+            const nextQty = item.qty + delta;
+            if (nextQty <= 0) {
+                appState.cart = appState.cart.filter(i => i.id !== productId);
+            } else if (product && nextQty > product.stock) {
+                showToast(`Stock máximo disponible: ${product.stock} u.`, 'error');
+                return;
+            } else {
+                item.qty = nextQty;
+            }
+
+            persistState();
+            updateHeaderBadges();
+            renderCart();
+        }
+
+        function removeCartItem(productId) {
+            appState.cart = appState.cart.filter(i => i.id !== productId);
+            persistState();
+            updateHeaderBadges();
+            renderCart();
+        }
+
+        function renderCart() {
+            const listEl = document.getElementById('cart-items-container');
+            const subEl = document.getElementById('cart-subtotal');
+            const shipEl = document.getElementById('cart-shipping');
+            const totEl = document.getElementById('cart-total');
+
+            if (appState.cart.length === 0) {
+                listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Tu carrito está vacío.</p>`;
+                subEl.innerText = '$0';
+                shipEl.innerText = appState.shipping.enabled ? formatCOP(appState.shipping.cost) : 'Gratis';
+                totEl.innerText = '$0';
+                return;
+            }
+
+            let subtotal = 0;
+            listEl.innerHTML = appState.cart.map(item => {
+                subtotal += item.price * item.qty;
+                const fallback = generatePartSvgDataUri(item.sku, 'Motor', 1);
+                return `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-velox-bg border border-velox-border">
+                        <img src="${item.img}" alt="${item.name}" onerror="this.onerror=null;this.src='${fallback}';" class="w-12 h-12 rounded-xl object-cover border border-velox-border shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <h4 class="text-xs font-bold text-white truncate">${item.name}</h4>
+                            <span class="block font-mono text-[10px] text-slate-400">${item.sku}</span>
+                            <span class="font-mono text-xs font-extrabold text-velox-cyan">${formatCOP(item.price)}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="changeCartItemQty(${item.id}, -1)" class="w-6 h-6 rounded-lg bg-velox-card border border-velox-border text-xs font-bold hover:border-velox-cyan">-</button>
+                            <span class="w-5 text-center font-mono text-xs font-bold">${item.qty}</span>
+                            <button onclick="changeCartItemQty(${item.id}, 1)" class="w-6 h-6 rounded-lg bg-velox-card border border-velox-border text-xs font-bold hover:border-velox-cyan">+</button>
+                            <button onclick="removeCartItem(${item.id})" class="ml-1 text-rose-400 hover:text-rose-300 text-xs p-1">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const shippingFee = appState.shipping.enabled ? Number(appState.shipping.cost || 0) : 0;
+            const total = subtotal + shippingFee;
+
+            subEl.innerText = formatCOP(subtotal);
+            shipEl.innerText = appState.shipping.enabled ? formatCOP(shippingFee) : 'Gratis';
+            totEl.innerText = formatCOP(total);
+        }
+
+        function submitCheckoutOrder() {
+            if (appState.cart.length === 0) {
+                showToast('Agrega al menos un repuesto al carrito.', 'error');
+                return;
+            }
+
+            const name = document.getElementById('checkout-name').value.trim();
+            const phone = document.getElementById('checkout-phone').value.trim();
+            const city = document.getElementById('checkout-city').value.trim();
+            const address = document.getElementById('checkout-address').value.trim();
+            const payment = document.getElementById('checkout-payment').value;
+
+            if (!name || !phone || !city || !address) {
+                showToast('Completa todos los datos de envío para continuar.', 'error');
+                return;
+            }
+
+            // Validar y descontar stock real
+            for (const cartItem of appState.cart) {
+                const prod = appState.products.find(p => p.id === cartItem.id);
+                if (!prod || prod.stock < cartItem.qty) {
+                    showToast(`Stock insuficiente para ${cartItem.name}.`, 'error');
+                    return;
+                }
+            }
+
+            appState.cart.forEach(cartItem => {
+                const prod = appState.products.find(p => p.id === cartItem.id);
+                if (prod) prod.stock = Math.max(0, prod.stock - cartItem.qty);
+            });
+
+            const subtotal = appState.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const shippingCost = appState.shipping.enabled ? Number(appState.shipping.cost || 0) : 0;
+            const total = subtotal + shippingCost;
+            const orderId = 'VX-' + Math.floor(1000 + Math.random() * 9000);
+
+            const order = {
+                id: orderId,
+                date: new Date().toISOString().replace('T', ' ').slice(0, 16),
+                customer: { name, phone, city, address, payment },
+                items: appState.cart.map(i => ({ ...i })),
+                shippingCost,
+                total,
+                status: 'Pendiente'
+            };
+
+            appState.orders.unshift(order);
+
+            const lines = appState.cart.map(i => `• ${i.name} (${i.sku}) x${i.qty} = ${formatCOP(i.price * i.qty)}`).join('\n');
+            const waText = `*NUEVO PEDIDO VELOX PARTS #${orderId}*\n\n` +
+                `*Cliente:* ${name}\n` +
+                `*Teléfono:* ${phone}\n` +
+                `*Ciudad:* ${city}\n` +
+                `*Dirección:* ${address}\n` +
+                `*Pago:* ${payment}\n\n` +
+                `*REPUESTOS:*\n${lines}\n\n` +
+                `*Subtotal:* ${formatCOP(subtotal)}\n` +
+                `*Envío:* ${formatCOP(shippingCost)}\n` +
+                `*TOTAL:* ${formatCOP(total)}`;
+
+            appState.cart = [];
+            persistState();
+            updateHeaderBadges();
+            renderCart();
+            renderCatalog();
+            toggleCartDrawer(false);
+            showToast(`Pedido ${orderId} registrado con éxito`, 'success');
+
+            window.open(`https://wa.me/573115092400?text=${encodeURIComponent(waText)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        function updateHeaderBadges() {
+            const cartUnits = appState.cart.reduce((acc, item) => acc + item.qty, 0);
+            document.getElementById('badge-cart').innerText = cartUnits;
+            document.getElementById('badge-wishlist').innerText = appState.wishlist.length;
+        }
+
+        // =========================================================================
+        // 8. PANEL DE ADMINISTRACIÓN, CRUD DE PRODUCTOS Y GUÍAS QR
+        // =========================================================================
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+            const errBox = document.getElementById('login-error-msg');
+
+            if (user === 'Bryan_Ra' && pass === 'Bryan920510') {
+                appState.isAdminLogged = true;
+                sessionStorage.setItem('velox_admin_logged', 'true');
+                errBox.classList.add('hidden');
+                refreshAdminView();
+                showToast('Sesión administrativa iniciada', 'success');
+            } else {
+                errBox.classList.remove('hidden');
+            }
+        }
+
+        function handleAdminLogout() {
+            appState.isAdminLogged = false;
+            sessionStorage.removeItem('velox_admin_logged');
+            refreshAdminView();
+            showToast('Sesión cerrada', 'info');
+        }
+
+        function refreshAdminView() {
+            const loginBox = document.getElementById('admin-login-box');
+            const dashboard = document.getElementById('admin-dashboard');
+
+            if (!appState.isAdminLogged) {
+                loginBox.classList.remove('hidden');
+                dashboard.classList.add('hidden');
+                return;
+            }
+
+            loginBox.classList.add('hidden');
+            dashboard.classList.remove('hidden');
+
+            // KPIs
+            const totalUnits = appState.products.reduce((s, p) => s + Number(p.stock || 0), 0);
+            const totalSales = appState.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+
+            document.getElementById('kpi-total-refs').innerText = appState.products.length;
+            document.getElementById('kpi-total-units').innerText = totalUnits;
+            document.getElementById('kpi-total-orders').innerText = appState.orders.length;
+            document.getElementById('kpi-total-sales').innerText = formatCOP(totalSales);
+
+            // Envío
+            document.getElementById('admin-ship-enabled').checked = appState.shipping.enabled;
+            document.getElementById('admin-ship-cost').value = appState.shipping.cost;
+            document.getElementById('admin-ship-label').innerText = appState.shipping.enabled ? 'Envío Activo' : 'Envío Gratis';
+
+            renderAdminCategories();
+            renderAdminInventory();
+            renderAdminOrders();
+        }
+
+        function updateShippingSettings() {
+            appState.shipping.enabled = document.getElementById('admin-ship-enabled').checked;
+            appState.shipping.cost = Math.max(0, parseFloat(document.getElementById('admin-ship-cost').value) || 0);
+            document.getElementById('admin-ship-label').innerText = appState.shipping.enabled ? 'Envío Activo' : 'Envío Gratis';
+            persistState();
+            renderCart();
+            showToast('Tarifa de envío actualizada', 'success');
+        }
+
+        function renderAdminCategories() {
+            const container = document.getElementById('admin-category-list');
+            container.innerHTML = appState.categories.filter(c => c !== 'Todos').map(cat => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-velox-bg border border-velox-border text-xs font-bold text-slate-200">
+                    ${cat}
+                    <button onclick="removeCategory('${cat}')" class="text-rose-400 hover:text-rose-300 ml-1">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </span>
+            `).join('');
+        }
+
+        function addNewCategory() {
+            const input = document.getElementById('admin-new-cat');
+            const name = input.value.trim();
+            if (!name) return;
+            if (appState.categories.includes(name)) {
+                showToast('La categoría ya existe.', 'error');
+                return;
+            }
+            appState.categories.push(name);
+            input.value = '';
+            persistState();
+            renderCategoryPills();
+            renderAdminCategories();
+            showToast(`Categoría "${name}" agregada`, 'success');
+        }
+
+        function removeCategory(cat) {
+            appState.categories = appState.categories.filter(c => c !== cat);
+            if (appState.activeCategory === cat) appState.activeCategory = 'Todos';
+            persistState();
+            renderCategoryPills();
+            renderAdminCategories();
+            renderCatalog();
+        }
+
+        function switchAdminTab(tab) {
+            const isInv = tab === 'inventory';
+            document.getElementById('admin-panel-inventory').classList.toggle('hidden', !isInv);
+            document.getElementById('admin-panel-orders').classList.toggle('hidden', isInv);
+
+            document.getElementById('admin-tab-inv').className = isInv
+                ? 'px-4 py-2.5 text-xs font-extrabold text-velox-cyan border-b-2 border-velox-cyan transition'
+                : 'px-4 py-2.5 text-xs font-bold text-slate-400 hover:text-white transition';
+            document.getElementById('admin-tab-ord').className = !isInv
+                ? 'px-4 py-2.5 text-xs font-extrabold text-velox-cyan border-b-2 border-velox-cyan transition'
+                : 'px-4 py-2.5 text-xs font-bold text-slate-400 hover:text-white transition';
+        }
+
+        function renderAdminInventory() {
+            const tbody = document.getElementById('admin-inventory-body');
+            tbody.innerHTML = appState.products.map(p => {
+                const fallback = generatePartSvgDataUri(p.sku, p.category, 1);
+                return `
+                    <tr class="hover:bg-velox-bg/60 transition">
+                        <td class="p-3.5">
+                            <img src="${p.img1}" alt="${p.name}" onerror="this.onerror=null;this.src='${fallback}';" class="w-12 h-9 rounded-lg object-cover border border-velox-border">
+                        </td>
+                        <td class="p-3.5 font-mono font-bold text-velox-cyan">${p.sku}</td>
+                        <td class="p-3.5 font-bold text-white">${p.name}</td>
+                        <td class="p-3.5 text-slate-300">${p.moto}</td>
+                        <td class="p-3.5 font-mono font-bold text-white">${formatCOP(p.price)}</td>
+                        <td class="p-3.5 font-mono font-bold ${p.stock > 0 ? 'text-emerald-400' : 'text-rose-400'}">${p.stock} u</td>
+                        <td class="p-3.5 text-right space-x-1.5 whitespace-nowrap">
+                            <button onclick="openProductFormModal(${p.id})" class="px-3 py-1.5 rounded-lg bg-velox-elevated hover:bg-velox-cyan hover:text-slate-950 text-xs font-bold transition">
+                                Editar
+                            </button>
+                            <button onclick="deleteProduct(${p.id})" class="px-3 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500 text-rose-400 hover:text-white text-xs font-bold transition">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function openProductFormModal(productId) {
+            const catSelect = document.getElementById('prod-category');
+            catSelect.innerHTML = appState.categories.filter(c => c !== 'Todos').map(c => `<option value="${c}">${c}</option>`).join('');
+
+            if (productId) {
+                const p = appState.products.find(item => item.id === productId);
+                if (!p) return;
+                document.getElementById('form-modal-title').innerText = `Editar Repuesto (${p.sku})`;
+                document.getElementById('prod-id').value = p.id;
+                document.getElementById('prod-sku').value = p.sku;
+                document.getElementById('prod-category').value = p.category;
+                document.getElementById('prod-name').value = p.name;
+                document.getElementById('prod-brand').value = p.brand;
+                document.getElementById('prod-moto').value = p.moto;
+                document.getElementById('prod-price').value = p.price;
+                document.getElementById('prod-stock').value = p.stock;
+                document.getElementById('prod-img1').value = p.img1;
+                document.getElementById('prod-img2').value = p.img2 || p.img1;
+                document.getElementById('prod-desc').value = p.description || '';
+            } else {
+                const randomSku = 'VP-REF-' + Math.floor(100 + Math.random() * 900);
+                document.getElementById('form-modal-title').innerText = 'Crear Nuevo Repuesto';
+                document.getElementById('prod-id').value = '';
+                document.getElementById('prod-sku').value = randomSku;
+                document.getElementById('prod-name').value = '';
+                document.getElementById('prod-brand').value = 'Velox Performance';
+                document.getElementById('prod-moto').value = 'Pulsar NS 200';
+                document.getElementById('prod-price').value = '';
+                document.getElementById('prod-stock').value = '10';
+                document.getElementById('prod-img1').value = generatePartSvgDataUri(randomSku, 'Motor', 1);
+                document.getElementById('prod-img2').value = generatePartSvgDataUri(randomSku, 'Motor', 2);
+                document.getElementById('prod-desc').value = '';
+            }
+
+            updateFormPreviews();
+            document.getElementById('modal-product-form').classList.remove('hidden');
+        }
+
+        function applyAutoVectorImages() {
+            const sku = document.getElementById('prod-sku').value.trim() || 'VP-PART';
+            const cat = document.getElementById('prod-category').value || 'Motor';
+            document.getElementById('prod-img1').value = generatePartSvgDataUri(sku, cat, 1);
+            document.getElementById('prod-img2').value = generatePartSvgDataUri(sku, cat, 2);
+            updateFormPreviews();
+            showToast('Ilustraciones técnicas generadas', 'success');
+        }
+
+        function handleLocalImageUpload(event, targetInputId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 720;
+                    const scale = Math.min(1, maxW / img.width);
+                    canvas.width = img.width * scale;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    document.getElementById(targetInputId).value = canvas.toDataURL('image/jpeg', 0.82);
+                    updateFormPreviews();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function updateFormPreviews() {
+            const sku = document.getElementById('prod-sku').value.trim() || 'VP-PART';
+            const cat = document.getElementById('prod-category').value || 'Motor';
+            const p1 = document.getElementById('preview-img1');
+            const p2 = document.getElementById('preview-img2');
+            p1.src = document.getElementById('prod-img1').value.trim() || generatePartSvgDataUri(sku, cat, 1);
+            p2.src = document.getElementById('prod-img2').value.trim() || generatePartSvgDataUri(sku, cat, 2);
+        }
+
+        function saveProductForm(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('prod-id').value;
+            const sku = document.getElementById('prod-sku').value.trim();
+            const category = document.getElementById('prod-category').value;
+            const name = document.getElementById('prod-name').value.trim();
+            const brand = document.getElementById('prod-brand').value.trim();
+            const moto = document.getElementById('prod-moto').value.trim();
+            const price = parseFloat(document.getElementById('prod-price').value) || 0;
+            const stock = parseInt(document.getElementById('prod-stock').value, 10) || 0;
+            const img1 = document.getElementById('prod-img1').value.trim() || generatePartSvgDataUri(sku, category, 1);
+            const img2 = document.getElementById('prod-img2').value.trim() || generatePartSvgDataUri(sku, category, 2);
+            const description = document.getElementById('prod-desc').value.trim();
+
+            if (idVal) {
+                const existing = appState.products.find(p => p.id === Number(idVal));
+                if (existing) {
+                    Object.assign(existing, { sku, category, name, brand, moto, price, stock, img1, img2, description });
+                }
+            } else {
+                appState.products.unshift({
+                    id: Date.now(),
+                    sku,
+                    category,
+                    name,
+                    brand,
+                    moto,
+                    price,
+                    stock,
+                    rating: 5.0,
+                    img1,
+                    img2,
+                    description
+                });
+            }
+
+            persistState();
+            populateMotoFilter();
+            renderCatalog();
+            refreshAdminView();
+            closeModal('modal-product-form');
+            showToast('Repuesto guardado en inventario', 'success');
+        }
+
+        function deleteProduct(productId) {
+            appState.products = appState.products.filter(p => p.id !== productId);
+            persistState();
+            populateMotoFilter();
+            renderCatalog();
+            refreshAdminView();
+            showToast('Referencia eliminada', 'info');
+        }
+
+        // =========================================================================
+        // 9. GESTIÓN DE PEDIDOS E IMPRESIÓN DE GUÍA QR
+        // =========================================================================
+        function renderAdminOrders() {
+            const tbody = document.getElementById('admin-orders-body');
+            const statuses = ['Pendiente', 'Pago Confirmado', 'Listo para Despacho', 'Enviado', 'Entregado'];
+
+            tbody.innerHTML = appState.orders.map(o => `
+                <tr class="hover:bg-velox-bg/60 transition">
+                    <td class="p-3.5 font-mono font-extrabold text-white">${o.id}</td>
+                    <td class="p-3.5 text-slate-400">${o.date}</td>
+                    <td class="p-3.5">
+                        <strong class="text-white block">${o.customer.name}</strong>
+                        <span class="text-[11px] text-slate-400">${o.customer.phone}</span>
+                    </td>
+                    <td class="p-3.5">
+                        <strong class="text-slate-200 block">${o.customer.city}</strong>
+                        <span class="text-[11px] text-slate-400">${o.customer.address}</span>
+                    </td>
+                    <td class="p-3.5 font-mono font-extrabold text-velox-cyan">${formatCOP(o.total)}</td>
+                    <td class="p-3.5">
+                        <select onchange="updateOrderStatus('${o.id}', this.value)" class="px-2.5 py-1.5 rounded-lg bg-velox-bg border border-velox-border text-[11px] font-bold text-white outline-none">
+                            ${statuses.map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                        </select>
+                    </td>
+                    <td class="p-3.5 text-right">
+                        <button onclick="openShippingLabel('${o.id}')" class="px-3 py-1.5 rounded-lg bg-velox-cyan hover:bg-velox-cyanDark text-slate-950 font-extrabold text-xs inline-flex items-center gap-1.5">
+                            <i class="fa-solid fa-qrcode"></i> Guía
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function updateOrderStatus(orderId, newStatus) {
+            const order = appState.orders.find(o => o.id === orderId);
+            if (!order) return;
+            order.status = newStatus;
+            persistState();
+            showToast(`Pedido ${orderId}: ${newStatus}`, 'success');
+        }
+
+        function openShippingLabel(orderId) {
+            const order = appState.orders.find(o => o.id === orderId);
+            if (!order) return;
+
+            const body = document.getElementById('shipping-label-body');
+            body.innerHTML = `
+                <div id="printable-label-box" class="border-2 border-slate-900 p-5 space-y-4 text-slate-900">
+                    <div class="flex items-center justify-between border-b-2 border-slate-900 pb-3">
+                        <div>
+                            <h2 class="text-xl font-black tracking-wider">VELOX PARTS</h2>
+                            <p class="text-[10px] font-bold uppercase text-slate-600">Guía Logística de Despacho</p>
+                        </div>
+                        <div class="text-right">
+                            <div class="font-mono text-lg font-black">${order.id}</div>
+                            <div class="text-[10px] text-slate-500">${order.date}</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4 text-xs border-b border-slate-300 pb-3">
+                        <div>
+                            <span class="block text-[9px] font-extrabold uppercase text-slate-500">Remitente</span>
+                            <strong>VELOX PARTS COLOMBIA</strong><br>
+                            Tel: 311 509 2400<br>
+                            veloxparts@gmail.com
+                        </div>
+                        <div>
+                            <span class="block text-[9px] font-extrabold uppercase text-slate-500">Destinatario</span>
+                            <strong>${order.customer.name}</strong><br>
+                            Tel: ${order.customer.phone}<br>
+                            ${order.customer.address}<br>
+                            <strong>${order.customer.city}</strong>
+                        </div>
+                    </div>
+
+                    <div>
+                        <span class="block text-[9px] font-extrabold uppercase text-slate-500 mb-1">Contenido del Paquete</span>
+                        <table class="w-full text-[11px] text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-400">
+                                    <th class="py-1">SKU</th>
+                                    <th class="py-1">Repuesto</th>
+                                    <th class="py-1 text-center">Cant.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${order.items.map(i => `
+                                    <tr class="border-b border-slate-200">
+                                        <td class="py-1 font-mono font-bold">${i.sku}</td>
+                                        <td class="py-1">${i.name}</td>
+                                        <td class="py-1 text-center font-bold">${i.qty}</td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2">
+                        <div id="label-qr-box" class="p-1 border border-slate-300 bg-white"></div>
+                        <div class="text-right text-xs">
+                            <span class="block text-[10px] text-slate-500">Método de Pago</span>
+                            <strong>${order.customer.payment}</strong>
+                            <div class="font-mono text-base font-black mt-1">${formatCOP(order.total)}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('modal-shipping-label').classList.remove('hidden');
+
+            setTimeout(() => {
+                const qrEl = document.getElementById('label-qr-box');
+                if (qrEl && typeof QRCode !== 'undefined') {
+                    qrEl.innerHTML = '';
+                    new QRCode(qrEl, {
+                        text: `VELOX|${order.id}|${order.customer.phone}|${order.total}`,
+                        width: 76,
+                        height: 76
+                    });
+                }
+            }, 30);
+        }
+
+        function printShippingLabel() {
+            const labelHtml = document.getElementById('printable-label-box').outerHTML;
+            const win = window.open('', '_blank', 'width=720,height=620');
+            if (!win) {
+                showToast('Permite las ventanas emergentes para imprimir la guía.', 'error');
+                return;
+            }
+            win.document.open();
+            win.document.write(
+                '<!DOCTYPE html><html><head><title>Guía Velox Parts</title>' +
+                '<style>' +
+                'body{font-family:Arial,sans-serif;padding:24px;color:#0f172a;}' +
+                '.border-2{border:2px solid #0f172a;padding:20px;}' +
+                '.flex{display:flex;justify-content:space-between;align-items:center;}' +
+                '.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0;}' +
+                'table{width:100%;border-collapse:collapse;margin-top:8px;font-size:12px;}' +
+                'th,td{border-bottom:1px solid #cbd5e1;padding:6px 4px;text-align:left;}' +
+                '</style></head><body>' +
+                labelHtml +
+                '</body></html>'
+            );
+            win.document.close();
+            win.focus();
+            setTimeout(() => {
+                win.print();
+                win.close();
+            }, 250);
+        }
+
+        // =========================================================================
+        // 10. INICIALIZACIÓN DE LA APLICACIÓN
+        // =========================================================================
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeModal('modal-product-detail');
+                closeModal('modal-product-form');
+                closeModal('modal-shipping-label');
+                toggleCartDrawer(false);
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderCategoryPills();
+            populateMotoFilter();
+            renderCatalog();
+            updateHeaderBadges();
+        });
+    </script>
+</body>
+</html>
