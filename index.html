@@ -204,7 +204,7 @@
                 <form onsubmit="handleAdminLogin(event)" class="space-y-4">
                     <div>
                         <label class="block text-xs font-bold text-slate-400 mb-1">Usuario</label>
-                        <input type="text" id="login-user" required placeholder="Bryan_Ra" class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-sm text-white focus:border-velox-cyan outline-none">
+                        <input type="text" id="login-user" required placeholder="Usuario" class="w-full px-3.5 py-2.5 rounded-xl bg-velox-bg border border-velox-border text-sm text-white focus:border-velox-cyan outline-none">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-400 mb-1">Contraseña</label>
@@ -730,25 +730,7 @@
             cart: JSON.parse(localStorage.getItem('velox_cart_v2')) || [],
             wishlist: JSON.parse(localStorage.getItem('velox_wishlist_v2')) || [],
             shipping: JSON.parse(localStorage.getItem('velox_shipping_v2')) || { enabled: true, cost: 15000 },
-            orders: JSON.parse(localStorage.getItem('velox_orders_v2')) || [
-                {
-                    id: 'VX-9821',
-                    date: '2026-12-27 10:15',
-                    customer: {
-                        name: 'Carlos Mendoza',
-                        phone: '3124567890',
-                        city: 'Medellín, Antioquia',
-                        address: 'Carrera 43A #12-45 Apto 302',
-                        payment: 'Daviplata / Breb (3115092400)'
-                    },
-                    items: [
-                        { id: 1, sku: 'VP-KAR-01', name: 'Kit de Arrastre Racing 520 Chain & Sprockets', price: 185000, qty: 1 }
-                    ],
-                    shippingCost: 15000,
-                    total: 200000,
-                    status: 'Listo para Despacho'
-                }
-            ],
+            orders: JSON.parse(localStorage.getItem('velox_orders_v2')) || [],
             isAdminLogged: sessionStorage.getItem('velox_admin_logged') === 'true'
         };
 
@@ -1311,23 +1293,6 @@
         // =========================================================================
         // 8. PANEL DE ADMINISTRACIÓN, CRUD DE PRODUCTOS Y GUÍAS QR
         // =========================================================================
-        function handleAdminLogin(e) {
-            e.preventDefault();
-            const user = document.getElementById('login-user').value.trim();
-            const pass = document.getElementById('login-pass').value.trim();
-            const errBox = document.getElementById('login-error-msg');
-
-            if (user === 'Bryan_Ra' && pass === 'Bryan920510') {
-                appState.isAdminLogged = true;
-                sessionStorage.setItem('velox_admin_logged', 'true');
-                errBox.classList.add('hidden');
-                refreshAdminView();
-                showToast('Sesión administrativa iniciada', 'success');
-            } else {
-                errBox.classList.remove('hidden');
-            }
-        }
-
         function handleAdminLogout() {
             appState.isAdminLogged = false;
             sessionStorage.removeItem('velox_admin_logged');
@@ -1754,6 +1719,131 @@
             populateMotoFilter();
             renderCatalog();
             updateHeaderBadges();
+        });
+    </script>
+    <script>
+        // ===== CONEXIÓN CON GOOGLE SHEETS =====
+        const API_URL = 'https://script.google.com/macros/s/AKfycbztzkECXXi-QixyibV1cKsNBzcpAmMRjV-FKvFVnKEqqYQ2RFTIw6Fds8V0WxSm1xJhHw/exec';
+
+        function admin() { return JSON.parse(sessionStorage.getItem('velox_admin') || 'null'); }
+
+        async function api(data) {
+            const res = await fetch(API_URL, data ? { method: 'POST', body: JSON.stringify(data) } : undefined);
+            const r = await res.json();
+            if (!r.ok) throw new Error(r.error);
+            return r;
+        }
+
+        function applyCloud(r) {
+            if (r.products && r.products.length) {
+                appState.products = r.products.map(p => ({
+                    ...p,
+                    img1: p.img1 || generatePartSvgDataUri(p.sku, p.category, 1),
+                    img2: p.img2 || generatePartSvgDataUri(p.sku, p.category, 2)
+                }));
+            }
+            if (r.orders) appState.orders = r.orders;
+            if (r.categories) appState.categories = r.categories;
+            if (r.shipping) appState.shipping = r.shipping;
+            try { persistState(); } catch (e) { console.warn(e); }
+            renderCategoryPills(); populateMotoFilter(); renderCatalog(); renderCart();
+            if (appState.isAdminLogged) refreshAdminView();
+        }
+
+        async function send(data) {
+            try {
+                applyCloud(await api({ ...admin(), ...data }));
+                showToast('Guardado en la nube', 'success');
+            } catch (e) {
+                showToast('NO se guardó en la nube: ' + e.message, 'error');
+            }
+        }
+
+        async function handleAdminLogin(e) {
+            e.preventDefault();
+            const user = document.getElementById('login-user').value.trim();
+            const pass = document.getElementById('login-pass').value.trim();
+            const errBox = document.getElementById('login-error-msg');
+            try {
+                const r = await api({ action: 'login', user, pass, products: appState.products });
+                sessionStorage.setItem('velox_admin', JSON.stringify({ user, pass }));
+                sessionStorage.setItem('velox_admin_logged', 'true');
+                appState.isAdminLogged = true;
+                errBox.classList.add('hidden');
+                applyCloud(r);
+                showToast('Sesión administrativa iniciada', 'success');
+            } catch (err) {
+                errBox.classList.remove('hidden');
+                showToast(err.message, 'error');
+            }
+        }
+
+        function handleAdminLogout() {
+            appState.isAdminLogged = false;
+            appState.orders = [];
+            sessionStorage.removeItem('velox_admin');
+            sessionStorage.removeItem('velox_admin_logged');
+            localStorage.removeItem('velox_orders_v2');
+            refreshAdminView();
+            showToast('Sesión cerrada', 'info');
+        }
+
+        const localSaveProduct = saveProductForm;
+        saveProductForm = function (e) {
+            const idVal = Number(document.getElementById('prod-id').value);
+            localSaveProduct(e);
+            const product = idVal ? appState.products.find(p => p.id === idVal) : appState.products[0];
+            if (product) send({ action: 'saveProduct', product });
+        };
+
+        const localDelete = deleteProduct;
+        deleteProduct = function (id) { localDelete(id); send({ action: 'deleteProduct', id }); };
+
+        const sendConfig = () => send({ action: 'config', categories: appState.categories, shipping: appState.shipping });
+        const localAddCat = addNewCategory, localRemoveCat = removeCategory, localShip = updateShippingSettings, localStatus = updateOrderStatus;
+        addNewCategory = function () { localAddCat(); sendConfig(); };
+        removeCategory = function (cat) { localRemoveCat(cat); sendConfig(); };
+        updateShippingSettings = function () { localShip(); sendConfig(); };
+        updateOrderStatus = function (id, status) { localStatus(id, status); send({ action: 'status', id, status }); };
+
+        let sending = false;
+        submitCheckoutOrder = async function () {
+            if (sending) return;
+            if (!appState.cart.length) return showToast('Agrega al menos un repuesto al carrito.', 'error');
+            const get = f => document.getElementById('checkout-' + f).value.trim();
+            const customer = { name: get('name'), phone: get('phone'), city: get('city'), address: get('address'), payment: get('payment') };
+            if (!customer.name || !customer.phone || !customer.city || !customer.address) {
+                return showToast('Completa todos los datos de envío para continuar.', 'error');
+            }
+            sending = true;
+            const win = window.open('', '_blank'); // se abre antes para que el navegador no lo bloquee
+            showToast('Registrando pedido...', 'info');
+            try {
+                const { order } = await api({ action: 'order', customer, items: appState.cart.map(i => ({ id: i.id, qty: i.qty })) });
+                const lines = order.items.map(i => `• ${i.name} (${i.sku}) x${i.qty} = ${formatCOP(i.price * i.qty)}`).join('\n');
+                const text = `*NUEVO PEDIDO VELOX PARTS #${order.id}*\n\n*Cliente:* ${customer.name}\n*Teléfono:* ${customer.phone}\n*Ciudad:* ${customer.city}\n*Dirección:* ${customer.address}\n*Pago:* ${customer.payment}\n\n*REPUESTOS:*\n${lines}\n\n*Envío:* ${formatCOP(order.shippingCost)}\n*TOTAL:* ${formatCOP(order.total)}`;
+                const url = `https://wa.me/573115092400?text=${encodeURIComponent(text)}`;
+                appState.cart = [];
+                updateHeaderBadges(); toggleCartDrawer(false);
+                if (win) { win.opener = null; win.location = url; } else { location.href = url; }
+                showToast(`Pedido ${order.id} registrado con éxito`, 'success');
+                applyCloud(await api());
+            } catch (e) {
+                if (win) win.close();
+                showToast('No se pudo registrar el pedido: ' + e.message, 'error');
+            } finally {
+                sending = false;
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            if (!admin()) { appState.isAdminLogged = false; appState.orders = []; }
+            try {
+                applyCloud(await api());
+                if (admin()) applyCloud(await api({ ...admin(), action: 'login', products: appState.products }));
+            } catch (e) {
+                console.warn('Sin conexión con la nube:', e);
+            }
         });
     </script>
 </body>
